@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import { AIResult, TravelIntake } from "@/app/types/travel.types";
 import { AnimatedCard } from "@/app/components/common/AnimatedCard";
+import { ActivityCost } from "./ActivityCost";
 import { Calendar, MapPin, AlertCircle, CheckCircle, Clock, DollarSign, ChevronDown, RotateCw, Shuffle } from "lucide-react";
 import {
   detectMissingPlannerInfo,
@@ -265,9 +266,7 @@ export function PlannerView({ aiResult, intakeData }: PlannerViewProps) {
                           {activity.duration && (
                             <p className="text-xs text-violet-300 mt-1">Duration: {activity.duration}</p>
                           )}
-                          {activity.cost && (
-                            <p className="text-xs text-violet-300">Cost: ${activity.cost}</p>
-                          )}
+                          <ActivityCost cost={activity.cost} />
                         </div>
                         <motion.button
                           onClick={(e) => {
