@@ -10,6 +10,7 @@ import { Calendar, MapPin, AlertCircle, CheckCircle, Clock, DollarSign, ChevronD
 import {
   detectMissingPlannerInfo,
   generateItinerary,
+  itineraryTotals,
   regenerateItinerary,
   type ItineraryDay,
   type ItineraryActivity,
@@ -36,12 +37,7 @@ export function PlannerView({ aiResult, intakeData }: PlannerViewProps) {
   const [swapModalOpen, setSwapModalOpen] = useState<{ dayIdx: number; actIdx: number } | null>(null);
   
   const dayCount = aiResult.days;
-  const totalBudget =
-    (aiResult.budget.flights || 0) +
-    (aiResult.budget.hotels || 0) +
-    (aiResult.budget.food || 0) +
-    (aiResult.budget.activities || 0);
-  const totalItineraryCost = itinerary.reduce((sum, day) => sum + (day.totalCost || 0), 0);
+  const { tripBudget, activitiesCost, dailyAverage } = itineraryTotals(aiResult.budget, dayCount, itinerary);
 
   // Initialize and generate itinerary on mount
   useEffect(() => {
@@ -156,10 +152,8 @@ export function PlannerView({ aiResult, intakeData }: PlannerViewProps) {
             className="rounded-xl bg-violet-500/20 border border-violet-500/40 px-6 py-4 text-center"
             whileHover={{ scale: 1.05 }}
           >
-            <p className="text-xs text-violet-300 font-semibold uppercase">Total Cost</p>
-            <p className="text-2xl font-bold text-violet-300 mt-1">
-              ${totalItineraryCost > 0 ? totalItineraryCost : totalBudget}
-            </p>
+            <p className="text-xs text-violet-300 font-semibold uppercase">Activities</p>
+            <p className="text-2xl font-bold text-violet-300 mt-1">${activitiesCost}</p>
           </motion.div>
         </div>
 
@@ -334,9 +328,7 @@ export function PlannerView({ aiResult, intakeData }: PlannerViewProps) {
               <DollarSign className="h-5 w-5 text-violet-400 flex-shrink-0 mt-0.5" />
               <div>
                 <p className="text-xs text-white/60 font-semibold uppercase">Trip Budget</p>
-                <p className="text-2xl font-bold text-white mt-1">
-                  ${totalItineraryCost > 0 ? totalItineraryCost : totalBudget}
-                </p>
+                <p className="text-2xl font-bold text-white mt-1">${tripBudget}</p>
               </div>
             </div>
           </AnimatedCard>
@@ -354,7 +346,7 @@ export function PlannerView({ aiResult, intakeData }: PlannerViewProps) {
               <div>
                 <p className="text-xs text-white/60 font-semibold uppercase">Daily Avg</p>
                 <p className="text-2xl font-bold text-white mt-1">
-                  ${dayCount > 0 ? Math.round((totalItineraryCost > 0 ? totalItineraryCost : totalBudget) / dayCount) : 0}
+                  ${dailyAverage}
                 </p>
               </div>
             </div>

@@ -1,4 +1,4 @@
-import { TravelIntake } from "@/app/types/travel.types";
+import { Budget, TravelIntake } from "@/app/types/travel.types";
 
 export type ItineraryActivity = {
   time: string;
@@ -16,6 +16,18 @@ export type ItineraryDay = {
   totalCost: number;
   highlights: string[];
 };
+
+/**
+ * The numbers on the Trip Planner tab. The trip budget is the whole trip (flights, hotels,
+ * food, activities); the itinerary only plans activities, so its cost is shown separately
+ * instead of replacing the budget.
+ */
+export function itineraryTotals(budget: Budget, days: number, itinerary: ItineraryDay[]) {
+  const tripBudget = (budget.flights || 0) + (budget.hotels || 0) + (budget.food || 0) + (budget.activities || 0);
+  const activitiesCost = itinerary.reduce((sum, day) => sum + (day.totalCost || 0), 0);
+  const dailyAverage = days > 0 ? Math.round(tripBudget / days) : 0;
+  return { tripBudget, activitiesCost, dailyAverage };
+}
 
 export type Itinerary = {
   days: ItineraryDay[];
